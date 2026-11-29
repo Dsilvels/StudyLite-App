@@ -1,4 +1,4 @@
-// AI assisted a little bit with writing automated tests
+//q automated tests
 import { render, screen, fireEvent } from '@testing-library/react';
 import App from './App';
 
@@ -71,4 +71,30 @@ test('user can delete a task', () => {
   fireEvent.click(screen.getByText('Delete'));
 
   expect(screen.queryByText('Math Homework')).not.toBeInTheDocument();
+});
+
+// Test 5: Make sure a task can be edited
+test('user can edit a task', () => {
+  render(<App />);
+  login();
+  addTask();
+
+  fireEvent.click(screen.getByText('Edit'));
+
+  fireEvent.change(screen.getByLabelText('Edit task name'), {
+    target: { value: 'English Homework' }
+  });
+
+  fireEvent.change(screen.getByLabelText('Edit due date'), {
+    target: { value: '2026-12-12' }
+  });
+
+  fireEvent.click(screen.getByText('Save'));
+
+  expect(screen.getByText('English Homework')).toBeInTheDocument();
+  expect(screen.queryByText('Math Homework')).not.toBeInTheDocument();
+
+  // Make sure the new due date was saved
+  const savedTasks = JSON.parse(localStorage.getItem('tasks'));
+  expect(savedTasks[0].dueDate).toBe('2026-12-12');
 });

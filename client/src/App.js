@@ -8,7 +8,6 @@ import Badges from "./components/Badges";
 import Flashcards from "./components/Flashcards";
 
 function App() {
-
   const [tasks, setTasks] = useState(() => {
     const saved = localStorage.getItem("tasks");
     return saved ? JSON.parse(saved) : [];
@@ -58,33 +57,34 @@ function App() {
   useEffect(() => {
     localStorage.setItem("cards", JSON.stringify(cards));
   }, [cards]);
+
   useEffect(() => {
-  if (points > 0 && points % 50 === 0) {
-    alert("🎉 LEVEL UP!");
-  }
-}, [points]);
+    if (points > 0 && points % 50 === 0) {
+      alert("🎉 LEVEL UP!");
+    }
+  }, [points]);
 
-// ======================
-// USER (LOGIN STATE)
-// ======================
+  // ======================
+  // USER (LOGIN STATE)
+  // ======================
 
-// Store the current user 
-const [user, setUser] = useState(() => {
-  return localStorage.getItem("user") || "";
-});
+  // Store the current user
+  const [user, setUser] = useState(() => {
+    return localStorage.getItem("user") || "";
+  });
 
-// function to log user in
-const handleLogin = (name) => {
-  if (!name) return; // don't allow empty name
+  // Function to log user in
+  const handleLogin = (name) => {
+    if (!name) return;
 
-  localStorage.setItem("user", name); // save name
-  setUser(name); // update state
-};
-
+    localStorage.setItem("user", name);
+    setUser(name);
+  };
 
   // ======================
   // TASKS
   // ======================
+
   const addTask = (text, dueDate) => {
     const newTask = {
       id: Date.now(),
@@ -92,6 +92,7 @@ const handleLogin = (name) => {
       dueDate,
       completed: false,
     };
+
     setTasks((prev) => [...prev, newTask]);
   };
 
@@ -103,22 +104,38 @@ const handleLogin = (name) => {
         completedNow = true;
         return { ...task, completed: true };
       }
+
       return task;
     });
 
     setTasks(updatedTasks);
 
     if (completedNow) {
-    setPoints((prev) => prev + 10);
-    setTasksCompletedToday((prev) => prev + 1);
-   alert("✅ +10 XP Task completed!");
-  }
+      setPoints((prev) => prev + 10);
+      setTasksCompletedToday((prev) => prev + 1);
+      alert("✅ +10 XP Task completed!");
+    }
   };
 
   const deleteTask = (id) => {
     setTasks((prev) => prev.filter((task) => task.id !== id));
   };
 
+  // AI assisted with editing tasks
+  // Update the task name and due date
+  const editTask = (id, text, dueDate) => {
+    setTasks((prev) =>
+      prev.map((task) => {
+        if (task.id === id) {
+          return { ...task, text, dueDate };
+        }
+
+        return task;
+      })
+    );
+  };
+
+  // Sort tasks by due date
   const sortedTasks = [...tasks].sort((a, b) => {
     return new Date(a.dueDate) - new Date(b.dueDate);
   });
@@ -126,12 +143,14 @@ const handleLogin = (name) => {
   // ======================
   // FLASHCARDS
   // ======================
+
   const addCard = (question, answer) => {
     const newCard = {
       id: Date.now(),
       question,
       answer,
     };
+
     setCards((prev) => [...prev, newCard]);
   };
 
@@ -146,22 +165,25 @@ const handleLogin = (name) => {
   };
 
   // ======================
-// DAILY GOALS
-// ======================
-useEffect(() => {
-  if (
-    tasksCompletedToday >= 3 &&
-    cardsStudiedToday >= 5 &&
-    !goalCompleted
-  ) {
-    setPoints((prev) => prev + 20);
-    setGoalCompleted(true);
-    alert("🎉 Daily Goal Completed!");
-  }
-}, [tasksCompletedToday, cardsStudiedToday, goalCompleted]);
+  // DAILY GOALS
+  // ======================
+
+  useEffect(() => {
+    if (
+      tasksCompletedToday >= 3 &&
+      cardsStudiedToday >= 5 &&
+      !goalCompleted
+    ) {
+      setPoints((prev) => prev + 20);
+      setGoalCompleted(true);
+      alert("🎉 Daily Goal Completed!");
+    }
+  }, [tasksCompletedToday, cardsStudiedToday, goalCompleted]);
+
   // ======================
   // CHECK-IN
   // ======================
+
   const handleCheckIn = () => {
     const today = new Date().toDateString();
 
@@ -176,13 +198,13 @@ useEffect(() => {
     const yesterdayStr = yesterday.toDateString();
 
     if (!lastCheckIn) {
-      // First time ever checking in
+      // First time checking in
       setStreak(1);
     } else if (lastCheckIn === yesterdayStr) {
       // Consecutive day
       setStreak((prev) => prev + 1);
     } else {
-      // Missed a day → reset
+      // Missed a day
       setStreak(1);
     }
 
@@ -197,44 +219,44 @@ useEffect(() => {
   const level = Math.floor(points / 50) + 1;
   const progress = ((points % 50) / 50) * 100;
 
-  // if no user, show login screen
-// if no user, show login screen
-if (!user) {
+  // Show login screen if there is no user
+  if (!user) {
+    return (
+      <div className="container">
+        <h1 className="logo">✨ StudyLite</h1>
+
+        <p>Welcome, {user} 👋</p>
+
+        <h3>Login</h3>
+
+        <input
+          placeholder="Enter your name"
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              handleLogin(e.target.value);
+            }
+          }}
+        />
+
+        <p>Press Enter to continue</p>
+      </div>
+    );
+  }
+
   return (
     <div className="container">
       <h1 className="logo">✨ StudyLite</h1>
-      {/* show user's name */}
-<p>Welcome, {user} 👋</p>
 
-      <h3>Login</h3>
-
-      {/* input for name */}
-      <input
-        placeholder="Enter your name"
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            handleLogin(e.target.value);
-          }
+      {/* Logout button */}
+      <button
+        onClick={() => {
+          localStorage.removeItem("user");
+          setUser("");
         }}
-      />
+      >
+        Logout
+      </button>
 
-      <p>Press Enter to continue</p>
-    </div>
-  );
-}
-
-  return (
-    <div className="container">
-<h1 className="logo">✨ StudyLite</h1>
-{/* logout button */}
-<button
-  onClick={() => {
-    localStorage.removeItem("user"); // remove saved user
-    setUser(""); // reset user
-  }}
->
-  Logout
-</button>
       <div className="card">
         <Stats points={points} streak={streak} level={level} />
 
@@ -244,14 +266,19 @@ if (!user) {
               style={{
                 width: `${progress}%`,
                 height: "100%",
-                background: "linear-gradient(to right, #a78bfa, #7c3aed)",              }}
+                background: "linear-gradient(to right, #a78bfa, #7c3aed)",
+              }}
             />
           </div>
+
           <p>{Math.floor(progress)}% to next level</p>
         </div>
       </div>
 
-      <CheckIn handleCheckIn={handleCheckIn} lastCheckIn={lastCheckIn} />
+      <CheckIn
+        handleCheckIn={handleCheckIn}
+        lastCheckIn={lastCheckIn}
+      />
 
       <div className="card">
         <h3>Daily Goals</h3>
@@ -260,7 +287,10 @@ if (!user) {
       </div>
 
       <div className="nav-buttons">
-        <button onClick={() => setActiveView("tasks")}>Tasks</button>
+        <button onClick={() => setActiveView("tasks")}>
+          Tasks
+        </button>
+
         <button onClick={() => setActiveView("flashcards")}>
           Flashcards
         </button>
@@ -269,10 +299,12 @@ if (!user) {
       {activeView === "tasks" && (
         <div className="card">
           <TaskInput addTask={addTask} />
+
           <TaskList
             tasks={sortedTasks}
             completeTask={completeTask}
             deleteTask={deleteTask}
+            editTask={editTask}
           />
         </div>
       )}
