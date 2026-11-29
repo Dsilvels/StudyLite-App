@@ -1,8 +1,74 @@
-import { render, screen } from '@testing-library/react';
+// AI assisted a little bit with writing automated tests
+import { render, screen, fireEvent } from '@testing-library/react';
 import App from './App';
 
-test('renders StudyQuest title', () => {
+// Clear saved data before each test
+beforeEach(() => {
+  localStorage.clear();
+  jest.spyOn(window, 'alert').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+// Helper function to log in
+function login() {
+  const input = screen.getByPlaceholderText('Enter your name');
+  fireEvent.change(input, { target: { value: 'Student' } });
+  fireEvent.keyDown(input, { key: 'Enter' });
+}
+
+// Helper function to add a task
+function addTask() {
+  fireEvent.change(screen.getByPlaceholderText('Enter a task...'), {
+    target: { value: 'Math Homework' }
+  });
+
+  const date = document.querySelector('input[type="date"]');
+
+  fireEvent.change(date, {
+    target: { value: '2026-12-10' }
+  });
+
+  fireEvent.click(screen.getByText('Add Task'));
+}
+
+// Test 1: Make sure login works
+test('user can log in', () => {
   render(<App />);
-  const titleElement = screen.getByText(/StudyQuest/i);
-  expect(titleElement).toBeInTheDocument();
+  login();
+
+  expect(screen.getByText('Logout')).toBeInTheDocument();
+});
+
+// Test 2: Make sure a task can be added
+test('user can add a task', () => {
+  render(<App />);
+  login();
+  addTask();
+
+  expect(screen.getByText('Math Homework')).toBeInTheDocument();
+});
+
+// Test 3: Make sure completing a task gives 10 XP
+test('completing a task gives 10 points', () => {
+  render(<App />);
+  login();
+  addTask();
+
+  fireEvent.click(screen.getByText('Complete'));
+
+  expect(screen.getByText(/10 pts/)).toBeInTheDocument();
+});
+
+// Test 4: Make sure a task can be deleted
+test('user can delete a task', () => {
+  render(<App />);
+  login();
+  addTask();
+
+  fireEvent.click(screen.getByText('Delete'));
+
+  expect(screen.queryByText('Math Homework')).not.toBeInTheDocument();
 });
