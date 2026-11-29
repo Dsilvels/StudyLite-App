@@ -39,8 +39,10 @@ function App() {
   const [activeView, setActiveView] = useState("tasks");
 
   // AI assisted with the search feature
-  // Store what the user types in the search bar
   const [search, setSearch] = useState("");
+
+  // AI assisted with the filter feature
+  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
     localStorage.setItem("tasks", JSON.stringify(tasks));
@@ -149,6 +151,20 @@ function App() {
     return task.text.toLowerCase().includes(
       search.trim().toLowerCase()
     );
+  });
+
+  // AI assisted with filtering tasks
+  // Show tasks based on what the user selects
+  const filteredTasks = searchedTasks.filter((task) => {
+    if (filter === "completed") {
+      return task.completed;
+    }
+
+    if (filter === "incomplete") {
+      return !task.completed;
+    }
+
+    return true;
   });
 
   // ======================
@@ -264,6 +280,7 @@ function App() {
           localStorage.removeItem("user");
           setUser("");
           setSearch("");
+          setFilter("all");
         }}
       >
         Logout
@@ -327,12 +344,32 @@ function App() {
             </button>
           </div>
 
+          {/* Filter assignments */}
+          <div style={{ marginTop: "15px" }}>
+            <label htmlFor="taskFilter">Filter assignments: </label>
+
+            <select
+              id="taskFilter"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              style={{
+                padding: "8px",
+                borderRadius: "5px",
+              }}
+            >
+              <option value="all">All Assignments</option>
+              <option value="completed">Completed</option>
+              <option value="incomplete">Incomplete</option>
+            </select>
+          </div>
+
           {/* Show message if no assignments match */}
-          {search.trim() && searchedTasks.length === 0 ? (
+          {(search.trim() || filter !== "all") &&
+          filteredTasks.length === 0 ? (
             <p>No matching assignments found.</p>
           ) : (
             <TaskList
-              tasks={searchedTasks}
+              tasks={filteredTasks}
               completeTask={completeTask}
               deleteTask={deleteTask}
               editTask={editTask}

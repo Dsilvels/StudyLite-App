@@ -1,4 +1,4 @@
-//automated tests
+// AI assisted with writing automated tests
 import { render, screen, fireEvent } from '@testing-library/react';
 import App from './App';
 
@@ -94,7 +94,6 @@ test('user can edit a task', () => {
   expect(screen.getByText('English Homework')).toBeInTheDocument();
   expect(screen.queryByText('Math Homework')).not.toBeInTheDocument();
 
-  // Make sure the new due date was saved
   const savedTasks = JSON.parse(localStorage.getItem('tasks'));
   expect(savedTasks[0].dueDate).toBe('2026-12-12');
 });
@@ -107,14 +106,12 @@ test('user can search for a task', () => {
 
   const search = screen.getByPlaceholderText('Search assignments...');
 
-  // Search for Math Homework
   fireEvent.change(search, {
     target: { value: 'math' }
   });
 
   expect(screen.getByText('Math Homework')).toBeInTheDocument();
 
-  // Search for something that does not exist
   fireEvent.change(search, {
     target: { value: 'science' }
   });
@@ -122,8 +119,55 @@ test('user can search for a task', () => {
   expect(screen.queryByText('Math Homework')).not.toBeInTheDocument();
   expect(screen.getByText('No matching assignments found.')).toBeInTheDocument();
 
-  // Clear the search
   fireEvent.click(screen.getByText('Clear Search'));
 
   expect(screen.getByText('Math Homework')).toBeInTheDocument();
+});
+
+// Test 7: Make sure users can filter assignments
+test('user can filter completed and incomplete tasks', () => {
+  // Create two assignments to test the filter
+  localStorage.setItem('tasks', JSON.stringify([
+    {
+      id: 1,
+      text: 'Math Homework',
+      dueDate: '2026-12-10',
+      completed: true
+    },
+    {
+      id: 2,
+      text: 'English Essay',
+      dueDate: '2026-12-12',
+      completed: false
+    }
+  ]));
+
+  render(<App />);
+  login();
+
+  const filter = screen.getByLabelText('Filter assignments:');
+
+  // Show completed assignments
+  fireEvent.change(filter, {
+    target: { value: 'completed' }
+  });
+
+  expect(screen.getByText('Math Homework')).toBeInTheDocument();
+  expect(screen.queryByText('English Essay')).not.toBeInTheDocument();
+
+  // Show incomplete assignments
+  fireEvent.change(filter, {
+    target: { value: 'incomplete' }
+  });
+
+  expect(screen.getByText('English Essay')).toBeInTheDocument();
+  expect(screen.queryByText('Math Homework')).not.toBeInTheDocument();
+
+  // Show all assignments
+  fireEvent.change(filter, {
+    target: { value: 'all' }
+  });
+
+  expect(screen.getByText('Math Homework')).toBeInTheDocument();
+  expect(screen.getByText('English Essay')).toBeInTheDocument();
 });
