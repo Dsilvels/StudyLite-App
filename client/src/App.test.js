@@ -171,3 +171,7 @@ test('user can filter completed and incomplete tasks', () => {
   expect(screen.getByText('Math Homework')).toBeInTheDocument();
   expect(screen.getByText('English Essay')).toBeInTheDocument();
 });
+// Temporary test to demonstrate CI failure handling
+test('CI failure demonstration', () => {
+  expect(1).toBe(2);
+});
