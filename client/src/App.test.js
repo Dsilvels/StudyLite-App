@@ -1,4 +1,4 @@
-//q automated tests
+//automated tests
 import { render, screen, fireEvent } from '@testing-library/react';
 import App from './App';
 
@@ -97,4 +97,33 @@ test('user can edit a task', () => {
   // Make sure the new due date was saved
   const savedTasks = JSON.parse(localStorage.getItem('tasks'));
   expect(savedTasks[0].dueDate).toBe('2026-12-12');
+});
+
+// Test 6: Make sure users can search for tasks
+test('user can search for a task', () => {
+  render(<App />);
+  login();
+  addTask();
+
+  const search = screen.getByPlaceholderText('Search assignments...');
+
+  // Search for Math Homework
+  fireEvent.change(search, {
+    target: { value: 'math' }
+  });
+
+  expect(screen.getByText('Math Homework')).toBeInTheDocument();
+
+  // Search for something that does not exist
+  fireEvent.change(search, {
+    target: { value: 'science' }
+  });
+
+  expect(screen.queryByText('Math Homework')).not.toBeInTheDocument();
+  expect(screen.getByText('No matching assignments found.')).toBeInTheDocument();
+
+  // Clear the search
+  fireEvent.click(screen.getByText('Clear Search'));
+
+  expect(screen.getByText('Math Homework')).toBeInTheDocument();
 });

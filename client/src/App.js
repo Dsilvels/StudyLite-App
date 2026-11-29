@@ -38,6 +38,10 @@ function App() {
 
   const [activeView, setActiveView] = useState("tasks");
 
+  // AI assisted with the search feature
+  // Store what the user types in the search bar
+  const [search, setSearch] = useState("");
+
   useEffect(() => {
     localStorage.setItem("tasks", JSON.stringify(tasks));
   }, [tasks]);
@@ -68,7 +72,6 @@ function App() {
   // USER (LOGIN STATE)
   // ======================
 
-  // Store the current user
   const [user, setUser] = useState(() => {
     return localStorage.getItem("user") || "";
   });
@@ -138,6 +141,14 @@ function App() {
   // Sort tasks by due date
   const sortedTasks = [...tasks].sort((a, b) => {
     return new Date(a.dueDate) - new Date(b.dueDate);
+  });
+
+  // AI assisted with searching tasks
+  // Only show tasks that match the search
+  const searchedTasks = sortedTasks.filter((task) => {
+    return task.text.toLowerCase().includes(
+      search.trim().toLowerCase()
+    );
   });
 
   // ======================
@@ -252,6 +263,7 @@ function App() {
         onClick={() => {
           localStorage.removeItem("user");
           setUser("");
+          setSearch("");
         }}
       >
         Logout
@@ -300,12 +312,32 @@ function App() {
         <div className="card">
           <TaskInput addTask={addTask} />
 
-          <TaskList
-            tasks={sortedTasks}
-            completeTask={completeTask}
-            deleteTask={deleteTask}
-            editTask={editTask}
-          />
+          {/* Search bar */}
+          <div style={{ marginTop: "15px" }}>
+            <input
+              type="text"
+              placeholder="Search assignments..."
+              aria-label="Search assignments"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+
+            <button onClick={() => setSearch("")}>
+              Clear Search
+            </button>
+          </div>
+
+          {/* Show message if no assignments match */}
+          {search.trim() && searchedTasks.length === 0 ? (
+            <p>No matching assignments found.</p>
+          ) : (
+            <TaskList
+              tasks={searchedTasks}
+              completeTask={completeTask}
+              deleteTask={deleteTask}
+              editTask={editTask}
+            />
+          )}
         </div>
       )}
 
