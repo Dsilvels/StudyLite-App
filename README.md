@@ -144,19 +144,13 @@ I did not force the remaining updates because I did not want to risk breaking my
 
 ## AI Usage
 
-Throughout this project, I used ChatGPT to help me with things I did not fully understand.
+Throughout this project, I used ChatGPT and GitHub Copilot to help me learn and understand application development.
 
-Some of the things I received help with were:
+I used ChatGPT to help me understand code, fix errors, create automated tests, add new features, and set up Docker and GitHub Actions.
 
-- Setting up Docker
-- Fixing errors in my terminal
-- Setting up GitHub Actions
-- Writing automated tests
-- Adding the edit, search, and filter features
-- Fixing issues with my packages
-- Organizing my documentation
+I used GitHub Copilot toward the end of my project to review my code. It helped me identify security issues, problems with saving information, and areas where I could improve my testing.
 
-I included comments in my code to show where AI assisted me. I also tested the changes before merging them into my main branch.
+Both tools helped me understand what I was working on and what I could improve in the future. I did not implement all of Copilot's suggestions, but I documented them for future improvements.
 
 ## Future Improvements
 
