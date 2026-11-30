@@ -171,3 +171,57 @@ test('user can filter completed and incomplete tasks', () => {
   expect(screen.getByText('Math Homework')).toBeInTheDocument();
   expect(screen.getByText('English Essay')).toBeInTheDocument();
 });
+
+//  testing error handling
+
+// Test 8: Make sure blank assignments are not added
+test('user cannot add a blank assignment', () => {
+  render(<App />);
+  login();
+
+  fireEvent.change(screen.getByLabelText('Assignment name'), {
+    target: { value: '   ' }
+  });
+
+  fireEvent.change(screen.getByLabelText('Due date'), {
+    target: { value: '2026-12-10' }
+  });
+
+  fireEvent.click(screen.getByText('Add Task'));
+
+  expect(screen.getByText('Please enter an assignment name.'))
+    .toBeInTheDocument();
+
+  expect(screen.getByText('No tasks yet')).toBeInTheDocument();
+});
+
+// Test 9: Make sure users cannot log in with spaces
+test('user cannot log in with a blank name', () => {
+  render(<App />);
+
+  const input = screen.getByPlaceholderText('Enter your name');
+
+  fireEvent.change(input, {
+    target: { value: '   ' }
+  });
+
+  fireEvent.keyDown(input, { key: 'Enter' });
+
+  expect(screen.getByText('Login')).toBeInTheDocument();
+  expect(screen.queryByText('Logout')).not.toBeInTheDocument();
+});
+
+// Test 10: Make sure invalid saved tasks do not crash the app
+test('app handles invalid saved information', () => {
+  localStorage.setItem('tasks', 'invalid data');
+
+  render(<App />);
+  login();
+
+  expect(screen.getByText('No tasks yet')).toBeInTheDocument();
+
+  addTask();
+
+  expect(screen.getByText('Math Homework')).toBeInTheDocument();
+});
+

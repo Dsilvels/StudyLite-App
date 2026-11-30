@@ -1,3 +1,4 @@
+
 import "./App.css";
 import { useState, useEffect } from "react";
 import TaskInput from "./components/TaskInput";
@@ -7,20 +8,63 @@ import Stats from "./components/Stats";
 import Badges from "./components/Badges";
 import Flashcards from "./components/Flashcards";
 
+// AI assisted with loading saved information safely
+function loadSaved(key, fallback, isValid) {
+  try {
+    const saved = localStorage.getItem(key);
+
+    if (saved === null) return fallback;
+
+    const value = JSON.parse(saved);
+    return isValid(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+// Check if an ID is valid
+function validId(id) {
+  return typeof id === "string" || typeof id === "number";
+}
+
+// Check saved assignments
+function validTasks(value) {
+  return Array.isArray(value) && value.every((task) =>
+    task &&
+    validId(task.id) &&
+    typeof task.text === "string" &&
+    typeof task.dueDate === "string" &&
+    !Number.isNaN(Date.parse(task.dueDate)) &&
+    typeof task.completed === "boolean"
+  );
+}
+
+// Check saved flashcards
+function validCards(value) {
+  return Array.isArray(value) && value.every((card) =>
+    card &&
+    validId(card.id) &&
+    typeof card.question === "string" &&
+    typeof card.answer === "string"
+  );
+}
+
+// Check saved points and streaks
+function validNumber(value) {
+  return Number.isFinite(value) && value >= 0;
+}
+
 function App() {
   const [tasks, setTasks] = useState(() => {
-    const saved = localStorage.getItem("tasks");
-    return saved ? JSON.parse(saved) : [];
+    return loadSaved("tasks", [], validTasks);
   });
 
   const [points, setPoints] = useState(() => {
-    const saved = localStorage.getItem("points");
-    return saved ? JSON.parse(saved) : 0;
+    return loadSaved("points", 0, validNumber);
   });
 
   const [streak, setStreak] = useState(() => {
-    const saved = localStorage.getItem("streak");
-    return saved ? JSON.parse(saved) : 0;
+    return loadSaved("streak", 0, validNumber);
   });
 
   const [lastCheckIn, setLastCheckIn] = useState(() => {
@@ -28,8 +72,7 @@ function App() {
   });
 
   const [cards, setCards] = useState(() => {
-    const saved = localStorage.getItem("cards");
-    return saved ? JSON.parse(saved) : [];
+    return loadSaved("cards", [], validCards);
   });
 
   const [tasksCompletedToday, setTasksCompletedToday] = useState(0);
@@ -71,15 +114,17 @@ function App() {
   }, [points]);
 
   // ======================
-  // USER (LOGIN STATE)
+  // LOGIN
   // ======================
 
   const [user, setUser] = useState(() => {
     return localStorage.getItem("user") || "";
   });
 
-  // Function to log user in
+  // Log the user in
   const handleLogin = (name) => {
+    name = name.trim();
+
     if (!name) return;
 
     localStorage.setItem("user", name);
@@ -92,7 +137,7 @@ function App() {
 
   const addTask = (text, dueDate) => {
     const newTask = {
-      id: Date.now(),
+      id: Date.now() + "-" + Math.random(),
       text,
       dueDate,
       completed: false,
@@ -123,11 +168,12 @@ function App() {
   };
 
   const deleteTask = (id) => {
-    setTasks((prev) => prev.filter((task) => task.id !== id));
+    setTasks((prev) =>
+      prev.filter((task) => task.id !== id)
+    );
   };
 
   // AI assisted with editing tasks
-  // Update the task name and due date
   const editTask = (id, text, dueDate) => {
     setTasks((prev) =>
       prev.map((task) => {
@@ -146,7 +192,6 @@ function App() {
   });
 
   // AI assisted with searching tasks
-  // Only show tasks that match the search
   const searchedTasks = sortedTasks.filter((task) => {
     return task.text.toLowerCase().includes(
       search.trim().toLowerCase()
@@ -154,7 +199,6 @@ function App() {
   });
 
   // AI assisted with filtering tasks
-  // Show tasks based on what the user selects
   const filteredTasks = searchedTasks.filter((task) => {
     if (filter === "completed") {
       return task.completed;
@@ -173,7 +217,7 @@ function App() {
 
   const addCard = (question, answer) => {
     const newCard = {
-      id: Date.now(),
+      id: Date.now() + "-" + Math.random(),
       question,
       answer,
     };
@@ -182,7 +226,9 @@ function App() {
   };
 
   const deleteCard = (id) => {
-    setCards((prev) => prev.filter((card) => card.id !== id));
+    setCards((prev) =>
+      prev.filter((card) => card.id !== id)
+    );
   };
 
   const addPoints = (amount) => {
@@ -214,7 +260,7 @@ function App() {
   const handleCheckIn = () => {
     const today = new Date().toDateString();
 
-    // Prevent double check-in same day
+    // Prevent checking in twice on the same day
     if (lastCheckIn === today) return;
 
     setPoints((prev) => prev + 5);
@@ -225,13 +271,10 @@ function App() {
     const yesterdayStr = yesterday.toDateString();
 
     if (!lastCheckIn) {
-      // First time checking in
       setStreak(1);
     } else if (lastCheckIn === yesterdayStr) {
-      // Consecutive day
       setStreak((prev) => prev + 1);
     } else {
-      // Missed a day
       setStreak(1);
     }
 
@@ -246,7 +289,7 @@ function App() {
   const level = Math.floor(points / 50) + 1;
   const progress = ((points % 50) / 50) * 100;
 
-  // Show login screen if there is no user
+  // Show login screen
   if (!user) {
     return (
       <div className="container">
@@ -346,7 +389,9 @@ function App() {
 
           {/* Filter assignments */}
           <div style={{ marginTop: "15px" }}>
-            <label htmlFor="taskFilter">Filter assignments: </label>
+            <label htmlFor="taskFilter">
+              Filter assignments:{" "}
+            </label>
 
             <select
               id="taskFilter"
