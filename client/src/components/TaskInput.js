@@ -1,44 +1,58 @@
+
 import { useState } from "react";
 
 function TaskInput({ addTask }) {
-  // State for task text and due date
   const [input, setInput] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const [error, setError] = useState("");
 
-  // Handle form submission
+  // AI assisted with input validation and error messages
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Prevent empty task or missing date
-    if (!input.trim() || !dueDate) return;
+    if (!input.trim()) {
+      setError("Please enter an assignment name.");
+      return;
+    }
 
-    addTask(input, dueDate);
+    if (!dueDate) {
+      setError("Please select a due date.");
+      return;
+    }
 
-    // Reset inputs
+    addTask(input.trim(), dueDate);
+
+    // Clear the form after adding an assignment
     setInput("");
     setDueDate("");
+    setError("");
   };
 
   return (
     <form onSubmit={handleSubmit} style={{ marginBottom: "10px" }}>
-      
-      {/* Task input */}
       <input
         type="text"
         placeholder="Enter a task..."
+        aria-label="Assignment name"
         value={input}
+        maxLength={100}
         onChange={(e) => setInput(e.target.value)}
       />
 
-      {/* Due date input */}
       <input
         type="date"
+        aria-label="Due date"
         value={dueDate}
         onChange={(e) => setDueDate(e.target.value)}
       />
 
-      {/* Submit button */}
       <button type="submit">Add Task</button>
+
+      {error && (
+        <p role="alert" style={{ color: "red" }}>
+          {error}
+        </p>
+      )}
     </form>
   );
 }
